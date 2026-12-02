@@ -32,7 +32,7 @@ resource "aws_vpc_security_group_ingress_rule" "ingreso_ssh_instancias" {
 # salida 2049 y all trafic
 resource "aws_vpc_security_group_egress_rule" "salida_efs_instancias" {
   security_group_id = aws_security_group.mi-sg-efs-instancias-14.id
-  ip_protocol = "tpc"
+  ip_protocol = "tcp"
   from_port = 2049
   to_port = 2049
   # Referenncio el Desyino que es el EFS
@@ -62,4 +62,30 @@ resource "aws_vpc_security_group_ingress_rule" "Entrada-efs" {
 }
 
 # No se requiere para as reglas de salida
+resource "aws_instance" "mi_instancia_2" {
+    ami = var.ami_id # Amazon Linux
+    instance_type = var.tipo_instancia # tipo
+    key_name = var.nombre_llave # el par de llaves
+    count = var.cantidad_instancia # numero de instancias
+    tags = {
+      Name = "Mi instancia terraform para EFS" # Nombre de la instancia
+    }
+    vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancias-14.id] #asignamos el security group a la instancia
+}
 
+#Creacion del EFS
+# 1. Creamos el sistema de archivos EFS
+resource "aws_efs_file_system" "efs_desde_terraform" {
+  creation_token = "mi-efs-terraform-14"
+  encrypted      = true
+  tags = {
+    Name = "EFS desde terraform"
+  }
+}
+
+# 2. Creamos el Mount Target y vinculamos el Security Group del EFS
+resource "aws_efs_mount_target" "efs_terraform_mount_target" {
+  file_system_id  = aws_efs_file_system.efs_desde_terraform.id
+  subnet_id       = aws_instance.mi_instancia_2[0].subnet_id # Usa la misma subred que tu EC2
+  security_groups = [aws_security_group.mi-sg-efs-dl-14.id]
+}
