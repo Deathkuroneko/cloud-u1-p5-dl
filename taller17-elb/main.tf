@@ -18,7 +18,7 @@ resource "aws_security_group" "mi-sg-elb" {
 }
 
 # SOLO CREAR las reglas de entrada y salida para los sg y crear las tres instancias y vincular
-# Entrada
+# Entrada http
 resource "aws_vpc_security_group_ingress_rule" "sgr_instancias_elb" {
       security_group_id = aws_security_group.mi-sg-ec2.id
       from_port = 80
@@ -26,6 +26,7 @@ resource "aws_vpc_security_group_ingress_rule" "sgr_instancias_elb" {
       ip_protocol = "tcp"
       referenced_security_group_id = aws_security_group.mi-sg-elb.id
 }
+# ssh
 resource "aws_vpc_security_group_ingress_rule" "sgr_instancias_elb_2" {
       security_group_id = aws_security_group.mi-sg-ec2.id
       ip_protocol = "tcp"
@@ -43,7 +44,7 @@ resource "aws_vpc_security_group_egress_rule" "sgr_instancias_elb_rules" {
 }
 #EBL
 # Reglas para el grupo de seguridad del EBL
-# ENTRADA
+# ENTRADA http
 resource "aws_vpc_security_group_ingress_rule" "name" {
       security_group_id = aws_security_group.mi-sg-elb.id
       ip_protocol = "tcp"
@@ -51,7 +52,7 @@ resource "aws_vpc_security_group_ingress_rule" "name" {
       to_port = 80
       cidr_ipv4 =  "0.0.0.0/0"  
 }
-# SALIDA
+# SALIDA todo internet
 resource "aws_vpc_security_group_egress_rule" "sgr-ebl_rules" {
       security_group_id = aws_security_group.mi-sg-elb.id
       ip_protocol = -1
