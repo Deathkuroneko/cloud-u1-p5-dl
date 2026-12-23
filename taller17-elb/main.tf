@@ -7,14 +7,14 @@ provider "aws" {
 resource "aws_security_group" "mi-sg-ec2" {
       name = "mi-security-group-terraform-instancias"
       description = "para instancias para el load"
-      vpc_id = "vpc-0faef9fe8b4a0ada4"
+      vpc_id = "vpc-046d5acec9a76cb22"
 }
 
 #Creamos el security group ELB
 resource "aws_security_group" "mi-sg-elb-terraform" {
       name = "mi-security-group-terraform-elb"
       description = "para el load balancing"
-      vpc_id = "vpc-0faef9fe8b4a0ada4"
+      vpc_id = "vpc-046d5acec9a76cb22"
 }
 
 # SOLO CREAR las reglas de entrada y salida para los sg y crear las tres instancias y vincular
@@ -117,12 +117,9 @@ resource "aws_lb" "mi-alb-terraform" {
       load_balancer_type = "application"
       ip_address_type = "ipv4"
       security_groups = [aws_security_group.mi-sg-elb-terraform.id]
-      subnets = ["subnet-0390ef741704dea8b",
-                  "subnet-071d8f1e35ebd693f",
-                  "subnet-0e45b1d4fadca12b1",
-                  "subnet-0afec4937000a6266",
-                  "subnet-0c76c2051e22650da",
-                  "subnet-074bb24fb8af61731"]
+      subnets = ["subnet-09a8ea9bad083fcec",
+                  "subnet-0a3d09ceee706d883",
+                  "subnet-051e5869f89771222"]
       tags = {
         Name = "ELB-terraform"
       }
@@ -136,7 +133,7 @@ resource "aws_lb_target_group" "my-target-group" {
       protocol_version = "HTTP1"
       target_type = "instance"
       // vpc de las instancias
-      vpc_id = "vpc-0faef9fe8b4a0ada4"
+      vpc_id = "vpc-046d5acec9a76cb22"
       load_balancing_algorithm_type = "round_robin"
       //health check
       health_check {
